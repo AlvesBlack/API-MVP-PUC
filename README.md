@@ -39,67 +39,35 @@ Essa é a segunda versão
 
 ## 📦 Instalação/ Execução
 
-## 1. Instale as dependências
+## Instale as dependências
 
 npm install
 
-## 3. Configure o banco de dados
-
-Certifique-se de ter o PostgreSQL instalado e rodando:
-
-**Ubuntu/Debian**
-sudo systemctl start postgresql
-
-**macOS**
-brew services start postgresql
-
-**Windows**
-choco install postgresql
-
-## 4. Crie o banco de dados
-
-CREATE DATABASE compra_coletiva;
-CREATE USER admin WITH PASSWORD 'sua_senha';
-GRANT ALL PRIVILEGES ON DATABASE compra_coletiva TO admin;
-
-## 4.1 Criar banco Docker desktop
-
-No terminal docker:
-**Criar imagem**
-docker pull postgres
-
-**Executar/ atribuir nome e senha/ especificar porta**
-Docker run --name postgres-db -e POSTGRES_PASSWORD='senha' -p 5432:5432 -d postgres
-
-## 5. Configure as variáveis de ambiente
-
-cp .env.example .env
-
-## Edite o arquivo .env com suas configurações:
-
-**Database**
-DB_USER=admin
-DB_HOST=localhost
-DB_DATABASE=compra_coletiva
-DB_PASSWORD=sua_senha
-DB_PORT=5432
-
-**Server**
-PORT=3000
-NODE_ENV=development
-
-## 6. Execute as migrações do Prisma
-
-npx prisma migrate dev --name init
-npx prisma generate
-
-## 7. Inicie o servidor
-
-**Modo desenvolvimento**
-npm run dev
-
-O servidor estará rodando em http://localhost:3000
-
-# Executar com Docker
+# Executar com Docker Compose (Opção utilizada na gravação)
 
 docker-compose up -d
+
+# Parar tudo
+
+docker-compose down -v
+
+# Executando a API com Docker sem compose
+
+### Pré-requisitos
+
+- Docker Desktop instalado
+- PostgreSQL (ou use o container abaixo)
+
+**Passos para executar**
+
+Inicie o PostgreSQL
+
+docker run -d --name postgres-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=linhasMvpPUC -e POSTGRES_DB=linha-mvp -p 5432:5432 postgres:16-alpine
+
+Build da imagem da API
+
+docker build -t api-compra-coletiva .
+
+Execute a API
+
+docker run -d --name api-compra-coletiva -p 3000:3000 -e DATABASE_URL="postgresql://postgres:linhasMvpPUC@host.docker.internal:5432 linha-mvp?schema=public" api-compra-coletiva
