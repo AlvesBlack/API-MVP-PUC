@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Comprador {
+  id        Int      @id @default(autoincrement())
+  nome      String   @unique
+  cep       String
+  address   String
+  num       String
+  comp      String?
+  nbr       String
+  city      String
+  state     String
+  linhas    Linha[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("compradores")
+}
+
+model Linha {
+  id          Int      @id @default(autoincrement())
+  compradorId Int      @map("comprador_id")
+  comprador   Comprador @relation(fields: [compradorId], references: [id], onDelete: Cascade)
+  cor         String
+  espessura   String
+  quantidade  Int
+  valor       Float
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("linhas")
+}
